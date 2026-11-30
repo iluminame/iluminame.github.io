@@ -157,6 +157,37 @@ input[type=date]{font:600 .9rem var(--body);color:var(--muted);background:var(--
 .entry p{margin:0;min-width:0;overflow-wrap:anywhere;white-space:pre-line}
 .entry .k{font-size:.78rem;font-weight:700;color:var(--muted);display:block}
 .meta{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:.84rem;color:var(--muted)}
+
+/* Metas del día */
+.goals{padding:16px 16px 14px;display:flex;flex-direction:column;gap:12px;border-radius:24px;background:rgba(255,255,255,0.72)}
+.goals-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.goals-head h3{font-family:var(--display);font-weight:400;font-size:.9rem;margin:0;color:var(--role)}
+.chip{font-size:.8rem;font-weight:700;border-radius:999px;padding:4px 10px;background:var(--role-glass);color:var(--role);white-space:nowrap}
+.chip.done{background:#DDF3E6;color:#22613F}
+.goal-row{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:18px;background:var(--role-glass)}
+.goal-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.goal-name{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.goal-ctrl{display:flex;align-items:center;gap:6px}
+.goal-ctrl button{border:0;border-radius:999px;background:#fff;color:var(--role);font:700 1rem var(--body);min-width:44px;height:44px;padding:0 10px;cursor:pointer}
+.goal-ctrl input{width:64px;text-align:center;border:1px solid var(--glass-edge);border-radius:12px;background:#fff;font:400 1.05rem var(--display);color:var(--ink);height:44px;padding:0;-moz-appearance:textfield}
+.goal-ctrl input::-webkit-outer-spin-button,.goal-ctrl input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.goal-ctrl .of{color:var(--muted);font-weight:700;white-space:nowrap}
+.bar{height:8px;border-radius:999px;background:rgba(255,255,255,.8);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--role);border-radius:999px;transition:width .3s ease}
+.bar.done i{background:#3E9A68}
+.yesno{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.yesno button{height:44px;border-radius:999px;border:1px solid var(--glass-edge);background:#fff;color:var(--ink);font:700 .95rem var(--body);cursor:pointer}
+.yesno button[aria-pressed="true"].y{background:#3E9A68;color:#fff;border-color:transparent}
+.yesno button[aria-pressed="true"].n{background:var(--muted);color:#fff;border-color:transparent}
+.gm-row{display:flex;flex-direction:column;gap:6px}
+.gm-top{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.gm-top span:last-child{color:var(--muted);font-weight:600;white-space:nowrap}
+.ge-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px;border-radius:16px;background:rgba(255,255,255,.55)}
+.ge-row input[type=text]{padding:10px 14px;border-radius:14px}
+.ge-opts{grid-column:1 / -1;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}
+.ge-opts select{font:600 .9rem var(--body);color:var(--ink);background:#fff;border:1px solid var(--glass-edge);border-radius:12px;padding:8px 10px}
+.ge-opts input[type=number]{width:80px;font:600 .95rem var(--body);border:1px solid var(--glass-edge);border-radius:12px;padding:8px 10px;background:#fff;color:var(--ink)}
+.ge-del{border:0;background:none;color:var(--accent);font:700 .85rem var(--body);cursor:pointer;padding:8px}
 .empty{text-align:center;color:var(--muted);padding:26px 16px}
 .empty strong{display:block;font-family:var(--display);font-weight:400;font-size:.95rem;color:var(--ink);margin-bottom:6px}
 
@@ -236,6 +267,15 @@ input[type=date]{font:600 .9rem var(--body);color:var(--muted);background:var(--
       <div class="glass goal" id="goalBanner" hidden>
         <span class="lbl">Su meta para hoy</span>
         <span id="goalText"></span>
+      </div>
+
+      <div class="goals glass" id="goalsCard">
+        <div class="goals-head"><h3>Metas de hoy</h3><span class="chip" id="goalsSummary">0 de 0</span></div>
+        <div id="goalsList" style="display:flex;flex-direction:column;gap:10px"></div>
+        <div class="actions">
+          <button class="ghost" id="saveProgress" type="button">Guardar avance</button>
+          <button class="linkbtn" id="editGoals" type="button">Cambiar mis metas</button>
+        </div>
       </div>
 
       <div class="grid3">
@@ -340,6 +380,11 @@ input[type=date]{font:600 .9rem var(--body);color:var(--muted);background:var(--
       <div class="glass stat"><b id="sMood">–</b><span>ánimo promedio</span></div>
     </div>
 
+    <div class="glass panel" id="goalsMonthPanel">
+      <h3>Mis metas del mes</h3>
+      <div id="goalsMonth" style="display:flex;flex-direction:column;gap:14px"></div>
+    </div>
+
     <div class="glass panel">
       <h3>¿Mi ánimo depende de las ventas?</h3>
       <div class="compare">
@@ -370,9 +415,17 @@ input[type=date]{font:600 .9rem var(--body);color:var(--muted);background:var(--
 
   <!-- AJUSTES -->
   <section id="view-ajustes" class="view" hidden>
+    <div class="glass panel" id="goalsEditor">
+      <h3>Mis metas diarias</h3>
+      <p class="sub">Aparecen cada día en "La vendedora" y te dicen si las cumpliste o no.</p>
+      <div id="goalsEditList" style="display:flex;flex-direction:column;gap:10px"></div>
+      <button class="ghost" id="addGoal" type="button">Agregar meta</button>
+      <button class="primary" id="saveGoals" type="button">Guardar mis metas</button>
+      <p class="status" id="goalsStatus" role="status"></p>
+    </div>
     <div class="glass panel" id="updatePanel" hidden>
       <h3>Actualiza el código de tu hoja</h3>
-      <p class="sub">Tu diario ahora tiene dos espacios y tu hoja necesita el código nuevo para guardar todas las preguntas. Mientras tanto, lo nuevo queda guardado en este celular.</p>
+      <p class="sub">Tu diario tiene cosas nuevas (como tus metas diarias) y tu hoja necesita el código nuevo para guardarlas. Mientras tanto, lo nuevo queda guardado en este celular.</p>
       <ol class="steps">
         <li>Abre tu hoja y ve a <b>Extensiones → Apps Script</b>.</li>
         <li>Borra todo, pega este código y toca guardar:</li>
@@ -438,17 +491,36 @@ const persist=()=>{LS.set("qy.entries",entries);LS.set("qy.queue",queue)};
 
 /* ---------- código de Apps Script (v2: columnas por encabezado) ---------- */
 function scriptCode(key){return [
-"// Querida yo · conexión con Google Sheets (v2)",
+"// Querida yo · conexión con Google Sheets (v3)",
 "const KEY = '"+key+"';",
 "const SHEET = 'Diario';",
 "const COLS = [",
 "  ['date', 'Fecha'], ['clients', 'Clientes'], ['followups', 'Seguimientos'], ['sales', 'Ventas'],",
 "  ['effort', 'Lo que hizo'], ['worked', 'Qué funcionó / no'], ['learned', 'Qué aprendí'], ['goal', 'Meta para mañana'],",
 "  ['carry', 'Lo que me llevo a casa'], ['feel', 'Cómo me siento'], ['need', 'Qué necesito'], ['forme', 'Algo que hice por mí'],",
-"  ['grateful', 'Agradezco'], ['mood', 'Ánimo (1-5)'], ['energy', 'Energía (1-5)'],",
+"  ['grateful', 'Agradezco'], ['mood', 'Ánimo (1-5)'], ['energy', 'Energía (1-5)'], ['goalsMet', 'Metas cumplidas'],",
 "  ['day', 'Mi día'], ['tomorrow', 'Qué probaré mañana'], ['updatedAt', 'Actualizado']",
 "];",
 "const BY_LABEL = {}; COLS.forEach(c => BY_LABEL[c[1]] = c[0]);",
+"const GOAL = 'Meta · ';",
+"",
+"function addCol_(t, label) {",
+"  if (t.header.indexOf(label) >= 0) return;",
+"  t.header.push(label);",
+"  t.sh.getRange(1, t.header.length).setValue(label).setFontWeight('bold').setBackground('#E6DFFF');",
+"}",
+"",
+"function goalText_(g) {",
+"  if (g.type === 'num') return (Number(g.value) || 0) + '/' + (Number(g.target) || 0);",
+"  return g.value ? 'Sí' : 'No';",
+"}",
+"",
+"function readGoal_(name, text) {",
+"  const m = /^(\\d+(?:\\.\\d+)?)\\/(\\d+(?:\\.\\d+)?)$/.exec(text);",
+"  if (m) return { name: name, type: 'num', value: Number(m[1]), target: Number(m[2]) };",
+"  if (text === 'Sí' || text === 'No') return { name: name, type: 'check', value: text === 'Sí' };",
+"  return null;",
+"}",
 "",
 "function sheet_() {",
 "  const ss = SpreadsheetApp.getActiveSpreadsheet();",
@@ -487,9 +559,16 @@ function scriptCode(key){return [
 "  if (n > 1) {",
 "    list = t.sh.getRange(2, 1, n - 1, t.header.length).getDisplayValues()",
 "      .filter(r => r[di])",
-"      .map(r => { const o = {}; t.header.forEach((l, i) => { if (BY_LABEL[l]) o[BY_LABEL[l]] = r[i]; }); return o; });",
+"      .map(r => {",
+"        const o = { goals: [] };",
+"        t.header.forEach((l, i) => {",
+"          if (BY_LABEL[l]) o[BY_LABEL[l]] = r[i];",
+"          else if (l.indexOf(GOAL) === 0 && r[i]) { const g = readGoal_(l.slice(GOAL.length), r[i]); if (g) o.goals.push(g); }",
+"        });",
+"        return o;",
+"      });",
 "  }",
-"  return out_({ ok: true, v: 2, entries: list, sheetUrl: SpreadsheetApp.getActiveSpreadsheet().getUrl() });",
+"  return out_({ ok: true, v: 3, entries: list, sheetUrl: SpreadsheetApp.getActiveSpreadsheet().getUrl() });",
 "}",
 "",
 "function doPost(e) {",
@@ -502,7 +581,11 @@ function scriptCode(key){return [
 "  lock.waitLock(10000);",
 "  try {",
 "    const t = sheet_();",
+"    const goals = (Array.isArray(en.goals) ? en.goals : []).filter(g => g && g.name);",
+"    goals.forEach(g => { g.name = String(g.name).replace(/^[=+\\-@]+/, '').slice(0, 60); addCol_(t, GOAL + g.name); });",
+"    en.goalsMet = goals.length ? goals.filter(g => g.type === 'num' ? Number(g.value) >= Number(g.target) : !!g.value).length + '/' + goals.length : '';",
 "    const row = t.header.map(l => {",
+"      if (l.indexOf(GOAL) === 0) { const g = goals.find(x => GOAL + x.name === l); return g ? goalText_(g) : ''; }",
 "      const f = BY_LABEL[l];",
 "      let v = f ? en[f] : '';",
 "      if (v === undefined || v === null) return '';",
@@ -520,7 +603,7 @@ function scriptCode(key){return [
 "    if (at > 0) t.sh.getRange(at, 1, 1, row.length).setValues([row]);",
 "    else t.sh.appendRow(row);",
 "    if (t.sh.getLastRow() > 2) t.sh.getRange(2, 1, t.sh.getLastRow() - 1, t.header.length).sort(di);",
-"    return out_({ ok: true, v: 2 });",
+"    return out_({ ok: true, v: 3 });",
 "  } finally {",
 "    lock.releaseLock();",
 "  }",
@@ -536,8 +619,10 @@ async function apiPost(c,entry){
   const r=await fetch(c.u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:c.k,entry})});
   const j=await r.json(); if(!j.ok) throw new Error(j.error||"error"); return j;
 }
-function normalize(e){const o={date:e.date,updatedAt:e.updatedAt||""};TEXT_FIELDS.forEach(f=>o[f]=e[f]||"");NUM_FIELDS.forEach(f=>o[f]=num(e[f]));return o}
-function markScript(v){const old=v!==2;if(cfg&&cfg.old!==old){cfg.old=old;LS.set("qy.cfg",cfg)}$("updatePanel").hidden=!old}
+const SCRIPT_V=3;
+function normalize(e){const o={date:e.date,updatedAt:e.updatedAt||""};TEXT_FIELDS.forEach(f=>o[f]=e[f]||"");NUM_FIELDS.forEach(f=>o[f]=num(e[f]));
+  o.goals=Array.isArray(e.goals)?e.goals.filter(g=>g&&g.name).map(g=>({name:String(g.name),type:g.type==="num"?"num":"check",target:num(g.target),value:g.type==="num"?num(g.value):!!g.value})):[];return o}
+function markScript(v){const old=v!==SCRIPT_V;if(cfg&&cfg.old!==old){cfg.old=old;LS.set("qy.cfg",cfg)}$("updatePanel").hidden=!old}
 async function pull(){
   if(!cfg)return;
   try{
@@ -546,13 +631,15 @@ async function pull(){
     const fresh={};
     (j.entries||[]).forEach(e=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(e.date))return;const n=normalize(e);
       // con el código viejo la hoja no guarda los campos nuevos: conserva los de este celular
-      if(j.v!==2&&entries[e.date])["effort","carry","feel","need","forme","followups"].forEach(f=>{if(entries[e.date][f])n[f]=entries[e.date][f]});
+      if(j.v!==SCRIPT_V&&entries[e.date]){["effort","carry","feel","need","forme","followups"].forEach(f=>{if(entries[e.date][f])n[f]=entries[e.date][f]});
+        if(entries[e.date].goals&&entries[e.date].goals.length)n.goals=entries[e.date].goals}
       fresh[e.date]=n});
     queue.forEach(d=>{if(entries[d])fresh[d]=entries[d]});
-    if(j.v!==2)Object.keys(entries).forEach(d=>{if(!fresh[d])fresh[d]=entries[d]});
+    if(j.v!==SCRIPT_V)Object.keys(entries).forEach(d=>{if(!fresh[d])fresh[d]=entries[d]});
     entries=fresh; if(j.sheetUrl){cfg.s=j.sheetUrl;LS.set("qy.cfg",cfg)}
+    if(!LS.get("qy.goals",null)){const last=Object.values(entries).filter(x=>x.goals&&x.goals.length).sort((a,b)=>a.date<b.date?1:-1)[0];if(last)goalsCfg=last.goals.map(g=>({name:g.name,type:g.type,target:g.target}))}
     persist(); if(!dirty)fillForm($("fDate").value||iso(new Date())); renderAll();
-    setNote(cfg.old?"Actualiza el código de tu hoja para guardar todas las preguntas (en Ajustes).":queue.length?`${queue.length} día(s) por subir a tu hoja.`:"");
+    setNote(cfg.old?"Actualiza el código de tu hoja para guardar tus metas y todas las preguntas (en Ajustes).":queue.length?`${queue.length} día(s) por subir a tu hoja.`:"");
   }catch(e){setNote(navigator.onLine?"No se pudo leer tu hoja ahora. Tus días están guardados en este celular.":"Sin internet. Lo que guardes se subirá a tu hoja después.")}
 }
 async function push(){
@@ -561,7 +648,7 @@ async function push(){
     if(!entries[d]){queue=queue.filter(x=>x!==d);continue}
     try{const j=await apiPost(cfg,entries[d]);markScript(j.v);queue=queue.filter(x=>x!==d);persist()}catch(e){setNote(`${queue.length} día(s) por subir a tu hoja.`);return false}
   }
-  setNote(cfg.old?"Actualiza el código de tu hoja para guardar todas las preguntas (en Ajustes).":"");return true;
+  setNote(cfg.old?"Actualiza el código de tu hoja para guardar tus metas y todas las preguntas (en Ajustes).":"");return true;
 }
 async function sync(){await push();await pull()}
 
@@ -583,6 +670,97 @@ buildScale($("mood"),()=>mood,v=>mood=v,"Ánimo");
 buildScale($("energy"),()=>energy,v=>energy=v,"Energía");
 document.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{const[id,s]=b.dataset.step.split(":");const el=$(id);el.value=Math.max(0,(+el.value||0)+ +s);dirty=true});
 Object.keys(NUMS).forEach(id=>$(id).addEventListener("input",()=>dirty=true));
+
+/* ---------- metas diarias ---------- */
+const DEFAULT_GOALS=[{name:"Llamadas",type:"num",target:40},{name:"Video para RRSS",type:"check",target:0}];
+let goalsCfg=LS.get("qy.goals",null)||DEFAULT_GOALS;
+let goalVals={};                 // nombre → valor de hoy
+let goalsShown=[];               // metas que se ven en el día abierto
+const cleanName=n=>String(n||"").replace(/^[=+\-@]+/,"").trim().slice(0,40);
+const isMet=g=>g.type==="num"?(+g.value||0)>=(+g.target||0)&&(+g.target||0)>0:!!g.value;
+const goalsOfDay=()=>goalsShown.map(g=>({name:g.name,type:g.type,target:g.type==="num"?+g.target||0:0,value:g.type==="num"?Math.max(0,+goalVals[g.name]||0):!!goalVals[g.name]}));
+function renderGoalsToday(){
+  const box=$("goalsList");box.innerHTML="";
+  $("goalsCard").hidden=!goalsShown.length;
+  goalsShown.forEach(g=>{
+    const row=document.createElement("div");row.className="goal-row";
+    const top=document.createElement("div");top.className="goal-top";
+    const name=document.createElement("span");name.className="goal-name";name.textContent=g.name;
+    const chip=document.createElement("span");chip.className="chip";top.append(name,chip);row.append(top);
+    const paint=()=>{const v=goalVals[g.name];const met=isMet({...g,value:v});chip.className="chip"+(met?" done":"");
+      chip.textContent=met?"✓ Cumplida":g.type==="num"?`Faltan ${Math.max(0,(+g.target||0)-(+v||0))}`:(v===false?"✗ No":"Pendiente");
+      if(bar){const pct=Math.min(100,Math.round(100*(+v||0)/Math.max(1,+g.target||1)));bar.firstChild.style.width=pct+"%";bar.className="bar"+(met?" done":"")}
+      if(yes){yes.setAttribute("aria-pressed",v===true);no.setAttribute("aria-pressed",v===false)}
+      paintGoalSummary()};
+    let bar=null,yes=null,no=null;
+    if(g.type==="num"){
+      const ctrl=document.createElement("div");ctrl.className="goal-ctrl";
+      const minus=document.createElement("button");minus.type="button";minus.textContent="−";minus.setAttribute("aria-label","Menos "+g.name);
+      const inp=document.createElement("input");inp.type="number";inp.min="0";inp.inputMode="numeric";inp.value=+goalVals[g.name]||0;inp.setAttribute("aria-label",g.name);
+      const of=document.createElement("span");of.className="of";of.textContent="/ "+g.target;
+      const plus=document.createElement("button");plus.type="button";plus.textContent="+1";plus.setAttribute("aria-label","Sumar 1 a "+g.name);
+      const plus5=document.createElement("button");plus5.type="button";plus5.textContent="+5";plus5.setAttribute("aria-label","Sumar 5 a "+g.name);
+      const set=n=>{goalVals[g.name]=Math.max(0,n);inp.value=goalVals[g.name];dirty=true;paint()};
+      minus.onclick=()=>set((+inp.value||0)-1);plus.onclick=()=>set((+inp.value||0)+1);plus5.onclick=()=>set((+inp.value||0)+5);
+      inp.oninput=()=>{goalVals[g.name]=Math.max(0,+inp.value||0);dirty=true;paint()};
+      ctrl.append(minus,inp,of,plus,plus5);row.append(ctrl);
+      bar=document.createElement("div");bar.className="bar";bar.append(document.createElement("i"));row.append(bar);
+    }else{
+      const yn=document.createElement("div");yn.className="yesno";
+      yes=document.createElement("button");yes.type="button";yes.className="y";yes.textContent="Sí, lo hice";
+      no=document.createElement("button");no.type="button";no.className="n";no.textContent="No lo hice";
+      yes.onclick=()=>{goalVals[g.name]=goalVals[g.name]===true?undefined:true;dirty=true;paint()};
+      no.onclick=()=>{goalVals[g.name]=goalVals[g.name]===false?undefined:false;dirty=true;paint()};
+      yn.append(yes,no);row.append(yn);
+    }
+    box.append(row);paint();
+  });
+  paintGoalSummary();
+}
+function paintGoalSummary(){const gs=goalsOfDay();const met=gs.filter(isMet).length;
+  $("goalsSummary").textContent=gs.length?`${met} de ${gs.length} cumplidas`:"";$("goalsSummary").className="chip"+(gs.length&&met===gs.length?" done":"")}
+function loadGoalsFor(e){
+  goalVals={};
+  const saved=(e&&e.goals)||[];
+  saved.forEach(g=>goalVals[g.name]=g.value);
+  // metas del día: las guardadas ese día + las actuales que falten (solo hoy o días sin metas guardadas)
+  const names=new Set(saved.map(g=>g.name));
+  goalsShown=saved.map(g=>({name:g.name,type:g.type,target:g.target}));
+  const isToday=$("fDate").value===iso(new Date());
+  if(isToday||!saved.length)goalsCfg.forEach(g=>{if(!names.has(g.name))goalsShown.push({...g})});
+  renderGoalsToday();
+}
+$("editGoals").onclick=()=>{show("ajustes");$("goalsEditor").scrollIntoView({behavior:"smooth"})};
+
+/* editor de metas */
+let goalsDraft=[];
+function renderGoalsEditor(){
+  const box=$("goalsEditList");box.innerHTML="";
+  goalsDraft.forEach((g,i)=>{
+    const row=document.createElement("div");row.className="ge-row";
+    const name=document.createElement("input");name.type="text";name.value=g.name;name.placeholder="Ej.: Llamadas";name.setAttribute("aria-label","Nombre de la meta");name.oninput=()=>g.name=name.value;
+    const del=document.createElement("button");del.type="button";del.className="ge-del";del.textContent="Quitar";del.onclick=()=>{goalsDraft.splice(i,1);renderGoalsEditor()};
+    const opts=document.createElement("div");opts.className="ge-opts";
+    const sel=document.createElement("select");sel.setAttribute("aria-label","Tipo de meta");
+    [["num","Un número"],["check","Sí o no"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;sel.append(o)});
+    sel.value=g.type;
+    const lab=document.createElement("span");lab.textContent="Meta:";
+    const tgt=document.createElement("input");tgt.type="number";tgt.min="1";tgt.inputMode="numeric";tgt.value=g.target||"";tgt.placeholder="40";tgt.setAttribute("aria-label","Número a lograr");tgt.oninput=()=>g.target=+tgt.value||0;
+    const sync=()=>{lab.hidden=tgt.hidden=sel.value!=="num"};sel.onchange=()=>{g.type=sel.value;sync()};sync();
+    opts.append(sel,lab,tgt);row.append(name,del,opts);box.append(row);
+  });
+}
+$("addGoal").onclick=()=>{goalsDraft.push({name:"",type:"check",target:0});renderGoalsEditor();const ins=$("goalsEditList").querySelectorAll("input[type=text]");ins[ins.length-1].focus()};
+$("saveGoals").onclick=()=>{
+  const out=[];const seen=new Set();
+  for(const g of goalsDraft){const name=cleanName(g.name);if(!name)continue;
+    if(seen.has(name.toLowerCase())){$("goalsStatus").textContent=`"${name}" está repetida. Cámbiale el nombre a una.`;return}
+    if(g.type==="num"&&!(+g.target>0)){$("goalsStatus").textContent=`Ponle un número a lograr a "${name}".`;return}
+    seen.add(name.toLowerCase());out.push({name,type:g.type,target:g.type==="num"?+g.target:0})}
+  goalsCfg=out;LS.set("qy.goals",goalsCfg);
+  $("goalsStatus").textContent="Listo. Tus metas aparecen desde hoy.";
+  const d=$("fDate").value||iso(new Date());const keep={...goalVals};loadGoalsFor(entries[d]);Object.assign(goalVals,keep);renderGoalsToday();
+};
 
 function step(s){
   $("stepRole").hidden=s!=="role";$("stepYo").hidden=s!=="yo";
@@ -607,6 +785,7 @@ function fillForm(date){
   mood=e.mood||0;energy=e.energy||0;
   paintScale($("mood"),mood);paintScale($("energy"),energy);
   $("nudgeFeel").hidden=$("nudgeNeed").hidden=true;
+  loadGoalsFor(e);
   const prev=entries[shift(date,-1)];
   $("goalBanner").hidden=!(prev&&prev.goal);$("goalText").textContent=prev?.goal||"";
   $("save").textContent=entries[date]?"Actualizar mi día":"Guardar mi día";
@@ -615,23 +794,29 @@ function fillForm(date){
 }
 $("fDate").addEventListener("change",()=>{if($("fDate").value){fillForm($("fDate").value);step("role");$("status").textContent=""}});
 
-$("save").onclick=async()=>{
+async function saveDay(btn,doneMsg){
   const date=$("fDate").value||iso(new Date());
-  if(Object.keys(ALL_TEXT).every(id=>!$(id).value.trim())){$("status").textContent="Escribe al menos una frase, de la vendedora o tuya.";return}
+  const goals=goalsOfDay();
+  const hasGoal=goals.some(g=>g.type==="num"?g.value>0:goalVals[g.name]!==undefined);
+  const hasNum=Object.keys(NUMS).some(id=>+$(id).value>0);
+  if(Object.keys(ALL_TEXT).every(id=>!$(id).value.trim())&&!hasGoal&&!hasNum&&!mood&&!energy){$("status").textContent="Anota algo primero: una meta, un número o una frase.";return}
   const prev=entries[date]||{};
   const e={date,day:"",tomorrow:"",mood,energy,updatedAt:new Date().toISOString()};
   Object.entries(ALL_TEXT).forEach(([id,f])=>e[f]=$(id).value.trim());
   Object.entries(NUMS).forEach(([id,f])=>e[f]=Math.max(0,+$(id).value||0));
+  e.goals=goals.filter(g=>g.type==="num"||goalVals[g.name]!==undefined);
   // si el texto viejo se movió a los campos nuevos, no lo dupliques
   if(prev.day&&e.feel!==prev.day)e.day=prev.day; if(prev.tomorrow&&e.goal!==prev.tomorrow)e.tomorrow=prev.tomorrow;
   entries[date]=e;
   if(!queue.includes(date))queue.push(date);
   persist();dirty=false;renderAll();$("save").textContent="Actualizar mi día";
-  $("save").disabled=true;$("status").textContent="Guardando…";
+  btn.disabled=true;$("status").textContent="Guardando…";
   const ok=await push();
-  $("save").disabled=false;
-  $("status").textContent=ok?"Guardado. La vendedora cerró su turno y tú te diste este momento.":(cfg?"Guardado en este celular. Se subirá a tu hoja cuando haya conexión.":"Guardado en este celular. Cuando conectes tu hoja en Ajustes, se sube solo.");
-};
+  btn.disabled=false;
+  $("status").textContent=ok?doneMsg:(cfg?"Guardado en este celular. Se subirá a tu hoja cuando haya conexión.":"Guardado en este celular. Cuando conectes tu hoja en Ajustes, se sube solo.");
+}
+$("save").onclick=()=>saveDay($("save"),"Guardado. La vendedora cerró su turno y tú te diste este momento.");
+$("saveProgress").onclick=()=>{const gs=goalsOfDay();const met=gs.filter(isMet).length;saveDay($("saveProgress"),gs.length?`Avance guardado: ${met} de ${gs.length} metas cumplidas.`:"Avance guardado.")};
 
 /* ---------- racha ---------- */
 function streak(){let d=iso(new Date());if(!entries[d])d=shift(d,-1);let n=0;while(entries[d]){n++;d=shift(d,-1)}return n}
@@ -649,6 +834,19 @@ function moodVsSales(list){
       "Tu ánimo se sostiene aunque no vendas. Hay espacio entre la vendedora y tú."}
   return {a,b,verdict,nA:withS.length,nB:without.length};
 }
+function goalsMonthStats(list){
+  const m=new Map();
+  list.forEach(e=>(e.goals||[]).forEach(g=>{const s=m.get(g.name)||{name:g.name,type:g.type,target:g.target,days:0,met:0,total:0};
+    s.days++;if(isMet(g))s.met++;if(g.type==="num")s.total+=+g.value||0;s.target=g.target||s.target;m.set(g.name,s)}));
+  return [...m.values()];
+}
+function renderGoalsMonth(list){
+  const box=$("goalsMonth");const stats=goalsMonthStats(list);
+  if(!stats.length){box.innerHTML=`<p class="sub">Cuando marques tus metas en "Hoy", aquí verás cuántos días las cumpliste.</p>`;return}
+  box.innerHTML=stats.map(s=>{const pct=Math.round(100*s.met/s.days);
+    return `<div class="gm-row"><div class="gm-top"><span>${esc(s.name)}${s.type==="num"?` (${s.target})`:""}</span><span>${s.met} de ${s.days} días · ${pct}%</span></div>
+    <div class="bar${pct===100?" done":""}"><i style="width:${pct}%"></i></div>${s.type==="num"?`<span class="sub">Total del mes: ${s.total}</span>`:""}</div>`}).join("");
+}
 function renderMonth(){
   $("monthTitle").textContent=view.toLocaleDateString("es",{month:"long",year:"numeric"});
   const list=monthEntries();
@@ -658,6 +856,7 @@ function renderMonth(){
   const m=mean(list.map(e=>e.mood).filter(x=>x>0));$("sMood").textContent=m==null?"–":m.toFixed(1);
   const mv=moodVsSales(list);
   $("moodSale").textContent=mv.a==null?"–":mv.a.toFixed(1);$("moodNoSale").textContent=mv.b==null?"–":mv.b.toFixed(1);$("verdict").textContent=mv.verdict;
+  renderGoalsMonth(list);
   const cal=$("cal");cal.innerHTML="";
   ["L","M","M","J","V","S","D"].forEach(d=>{const s=document.createElement("div");s.className="dow";s.textContent=d;cal.append(s)});
   const first=(view.getDay()+6)%7, days=new Date(view.getFullYear(),view.getMonth()+1,0).getDate(), today=iso(new Date());
@@ -679,6 +878,7 @@ function renderMonth(){
     return `<button type="button" class="glass entry" data-date="${e.date}">
     <h3>${esc(longDate(e.date))}</h3>
     <span class="meta"><span>${e.clients||0} clientes</span><span>${e.followups||0} seguimientos</span><span>${e.sales||0} ventas</span></span>
+    ${(e.goals||[]).length?`<span class="meta">${e.goals.map(g=>`<span>${isMet(g)?"✓":"✗"} ${esc(g.name)}${g.type==="num"?` ${g.value}/${g.target}`:""}</span>`).join("")}</span>`:""}
     ${role?`<h4 class="r">La vendedora</h4>${role}`:""}
     ${yo?`<h4 class="y">Yo</h4>${yo}`:""}
     <span class="meta">${e.mood?`<span>ánimo ${e.mood}/5</span>`:""}${e.energy?`<span>energía ${e.energy}/5</span>`:""}</span>
@@ -697,13 +897,16 @@ $("copyMonth").onclick=async()=>{
   const mes=view.toLocaleDateString("es",{month:"long",year:"numeric"});
   const v=x=>x==null||x===""||x===0?"-":x;
   const mv=moodVsSales(list);
+  const gstats=goalsMonthStats(list).map(s=>`${s.name}: cumplida ${s.met} de ${s.days} días`).join("; ")||"sin metas registradas";
   const data=list.map(e=>`${e.date}
+  METAS: ${(e.goals||[]).length?e.goals.map(g=>`${g.name} ${g.type==="num"?`${g.value}/${g.target}`:(g.value?"sí":"no")} (${isMet(g)?"cumplida":"no cumplida"})`).join(", "):"-"}
   VENDEDORA: clientes ${e.clients||0}, seguimientos ${e.followups||0}, ventas ${e.sales||0} | lo que hizo: ${v(e.effort)} | funcionó/no: ${v(e.worked)} | aprendió: ${v(e.learned)} | mañana va a: ${v(e.goal||e.tomorrow)} | se llevaba a casa: ${v(e.carry)}
   YO: cómo me sentí: ${v(e.feel||e.day)} | qué necesitaba: ${v(e.need)} | hice por mí: ${v(e.forme)} | agradezco: ${v(e.grateful)} | ánimo ${v(e.mood)}/5, energía ${v(e.energy)}/5`).join("\n");
   const prompt=`Hazme el balance de mi mes (${mes}). Soy Camila, vendedora en un dealership de carros. Mi psicóloga me pidió separar mi yo del rol de vendedora, así que mi diario tiene dos espacios: "la vendedora" y "yo". Háblame en español, tono cálido, directo y concreto, sin exagerar.
 
 Estructura:
-1. Cómo le fue a la vendedora: números (clientes, seguimientos, ventas) y, sobre todo, su esfuerzo: lo que hizo aunque no vendiera.
+1. Mis metas diarias (${gstats}): ¿las cumplí? ¿Qué días sí y cuáles no, y qué pasaba esos días?
+1b. Cómo le fue a la vendedora: números (clientes, seguimientos, ventas) y, sobre todo, su esfuerzo: lo que hizo aunque no vendiera.
 2. Lo que funcionó y sus reglas: 2-4 reglas cortas sacadas de lo que aprendió.
 3. Cómo estuve yo: lo que sentí, lo que necesité y lo que hice por mí. Qué se repite.
 4. ¿El rol se está llevando mi ánimo? Ánimo promedio en días con venta: ${mv.a==null?"sin datos":mv.a.toFixed(1)} (${mv.nA} días) y sin venta: ${mv.b==null?"sin datos":mv.b.toFixed(1)} (${mv.nB} días). Dime qué ves, y si en "yo" se cuela el trabajo.
@@ -725,7 +928,7 @@ function show(v){
   document.body.classList.toggle("yo",v==="hoy"&&!$("stepYo").hidden);
   if(v==="hoy")autosizeAll();
   if(v==="mes")renderMonth();
-  if(v==="ajustes"){$("connInfo").textContent=cfg?"Conectada a tu hoja de Google.":"Todavía no conectas tu hoja. Tus días están guardados solo en este celular.";
+  if(v==="ajustes"){goalsDraft=goalsCfg.map(g=>({...g}));renderGoalsEditor();$("goalsStatus").textContent="";$("connInfo").textContent=cfg?"Conectada a tu hoja de Google.":"Todavía no conectas tu hoja. Tus días están guardados solo en este celular.";
     $("goSetup").hidden=!!cfg;["copyConn","syncNow","disconnect"].forEach(id=>$(id).hidden=!cfg);$("updatePanel").hidden=!(cfg&&cfg.old);if(cfg)$("codeBox2").value=scriptCode(cfg.k)}
 }
 $("tab-hoy").onclick=()=>show("hoy");
